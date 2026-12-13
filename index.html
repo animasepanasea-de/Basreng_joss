@@ -6,14 +6,6 @@
   <title>BJGN - Basreng Jos Gandos Bikin Nagih</title>
   <meta name="description" content="BJGN (Basreng Jos Gandos Bikin Nagih) - Camilan basreng renyah bumbu melimpah. Tersedia 6 varian rasa dan peluang kemitraan supplier resmi." />
 
-  <!-- Google Tag Manager / Analytics -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NWKFRD8N"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
-
   <!-- Google Fonts: Plus Jakarta Sans & Oswald -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -588,3 +580,276 @@
         price100g: 15000,
         price250g: 34000,
         accent: "from-orange-500 to-red-600",
+        icon: "sparkles",
+        desc: "Perpaduan bumbu balado Padang autentik dengan sentuhan manis gurih yang pas dan ramah di lidah."
+      },
+      {
+        id: 5,
+        name: "Basreng Jagung Bakar",
+        badge: "Gurih Manis",
+        badgeColor: "bg-amber-100 text-amber-800",
+        spiceLevel: "Tidak Pedas",
+        spiceDots: 0,
+        price100g: 15000,
+        price250g: 34000,
+        accent: "from-amber-400 to-orange-500",
+        icon: "sun",
+        desc: "Aroma jagung bakar manis gurih berpadu dengan renyahnya kepingan basreng tipis. Favorit anak-anak dan teman nonton."
+      },
+      {
+        id: 6,
+        name: "Basreng Keju Pedas",
+        badge: "Varian Spesial",
+        badgeColor: "bg-yellow-100 text-yellow-800",
+        spiceLevel: "Pedas Creamy",
+        spiceDots: 1,
+        price100g: 16000,
+        price250g: 36000,
+        accent: "from-yellow-500 to-amber-600",
+        icon: "crown",
+        desc: "Sensasi unik taburan keju premium yang creamy dan asin gurih berpadu dengan bubuk cabai pedas yang nagih."
+      }
+    ];
+
+    // State pilihan ukuran per produk
+    const selectedSizes = {};
+    PRODUCTS.forEach(p => selectedSizes[p.id] = "100g");
+
+    // Format Rupiah
+    function formatRupiah(num) {
+      return "Rp " + num.toLocaleString("id-ID");
+    }
+
+    // Ambil nomor WA aktif (cek localStorage jika user sempat mengubah di modal)
+    function getActiveWaNumber() {
+      return localStorage.getItem("bjgn_wa_number") || BJGN_CONFIG.nomorWhatsApp;
+    }
+
+    // Generate Link WhatsApp
+    function buildWaLink(message) {
+      const phone = getActiveWaNumber().replace(/[^0-9]/g, "");
+      return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    }
+
+    // Update semua link WA statis di halaman
+    function updateStaticWaLinks() {
+      const defaultMsg = `Halo admin *${BJGN_CONFIG.namaToko}*, saya tertarik untuk bertanya & memesan produk basreng BJGN.`;
+      const url = buildWaLink(defaultMsg);
+
+      document.getElementById("navWaBtn").href = url;
+      document.getElementById("mobileWaBtn").href = url;
+      document.getElementById("footerWaBtn").href = url;
+      document.getElementById("floatingWaBtn").href = url;
+      document.getElementById("footerWaNumber").textContent = "+" + getActiveWaNumber();
+    }
+
+    // Render 6 Kartu Produk
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = PRODUCTS.map(product => {
+        const size = selectedSizes[product.id];
+        const activePrice = size === "100g" ? product.price100g : product.price250g;
+
+        const chiliIcons = Array.from({ length: 3 }, (_, idx) => {
+          const active = idx < product.spiceDots;
+          return `<span class="inline-block w-2 h-2 rounded-full ${active ? 'bg-red-600' : 'bg-stone-200'}"></span>`;
+        }).join("");
+
+        return `
+          <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
+            <!-- Visual Header Card -->
+            <div class="bg-gradient-to-br ${product.accent} p-6 text-white relative overflow-hidden">
+              <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-white/15 rounded-full"></div>
+              <div class="flex justify-between items-start relative z-10">
+                <span class="${product.badgeColor} text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wide">
+                  ${product.badge}
+                </span>
+                <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
+                  <i data-lucide="${product.icon}" class="w-5 h-5 text-white"></i>
+                </div>
+              </div>
+              <h3 class="font-display text-2xl font-bold mt-4 tracking-wide relative z-10">${product.name}</h3>
+              <div class="flex items-center gap-2 mt-1.5 text-xs text-white/90 relative z-10">
+                <span>Level Pedas: <strong>${product.spiceLevel}</strong></span>
+              </div>
+            </div>
+
+            <!-- Body Card -->
+            <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between text-xs text-stone-500">
+                  <span>Indikator Pedas</span>
+                  <div class="flex items-center gap-1">${chiliIcons}</div>
+                </div>
+                <p class="text-sm text-stone-600 leading-relaxed">${product.desc}</p>
+              </div>
+
+              <div class="space-y-4 pt-3 border-t border-stone-100">
+                <!-- Pilih Ukuran Kemasan -->
+                <div>
+                  <span class="text-xs font-bold text-stone-500 block mb-2">Pilih Kemasan:</span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="selectProductSize(${product.id}, '100g')"
+                            class="py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${size === '100g' ? 'border-red-600 bg-red-50 text-red-700' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
+                      100g (Pouch)
+                    </button>
+                    <button type="button" onclick="selectProductSize(${product.id}, '250g')"
+                            class="py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${size === '250g' ? 'border-red-600 bg-red-50 text-red-700' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
+                      250g (Jumbo)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Harga & Tombol WA -->
+                <div class="flex items-center justify-between pt-1">
+                  <div>
+                    <span class="text-[11px] text-stone-400 block">Harga Satuan</span>
+                    <span class="font-display text-2xl font-bold text-stone-900">${formatRupiah(activePrice)}</span>
+                  </div>
+                  <button type="button" onclick="orderProductWA(${product.id})"
+                          class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Pesan via WA</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    function selectProductSize(productId, size) {
+      selectedSizes[productId] = size;
+      renderProducts();
+    }
+
+    function orderProductWA(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      const size = selectedSizes[productId];
+      const price = size === "100g" ? product.price100g : product.price250g;
+
+      const msg = `Halo Admin *BJGN (Basreng Jos Gandos bikin Nagih)*!\n\nSaya ingin memesan:\n• Varian: *${product.name}*\n• Kemasan: *${size}*\n• Harga: *${formatRupiah(price)} / pcs*\n• Jumlah: ... pcs\n\nMohon info ongkir ke alamat saya. Terima kasih!`;
+      window.open(buildWaLink(msg), "_blank", "noopener,noreferrer");
+    }
+
+    function orderDirectWA(itemName) {
+      const msg = `Halo Admin *BJGN*! Saya tertarik memesan *${itemName}*. Boleh minta info detail dan cara ordernya?`;
+      window.open(buildWaLink(msg), "_blank", "noopener,noreferrer");
+    }
+
+    // ==================== KALKULATOR SUPPLIER ====================
+    const qtyInput = document.getElementById("qtyInput");
+    const qtySlider = document.getElementById("qtySlider");
+    const resellPriceInput = document.getElementById("resellPriceInput");
+
+    function getWholesaleTier(qty) {
+      if (qty >= 300) {
+        return { name: "Distributor Utama", unitCost: 9500 };
+      } else if (qty >= 150) {
+        return { name: "Agen Kota / Supplier", unitCost: 10500 };
+      } else if (qty >= 50) {
+        return { name: "Reseller Aktif", unitCost: 11500 };
+      } else {
+        return { name: "Reseller Pemula", unitCost: 12500 };
+      }
+    }
+
+    function calculateSupplierProfit() {
+      let qty = parseInt(qtyInput.value) || 10;
+      if (qty < 10) qty = 10;
+
+      let resellPrice = parseInt(resellPriceInput.value) || 15000;
+      if (resellPrice < 1000) resellPrice = 1000;
+
+      const tier = getWholesaleTier(qty);
+      const totalCapital = qty * tier.unitCost;
+      const totalRevenue = qty * resellPrice;
+      const netProfit = totalRevenue - totalCapital;
+      const discountPct = Math.round(((BJGN_CONFIG.hargaEceran100g - tier.unitCost) / BJGN_CONFIG.hargaEceran100g) * 100);
+      const marginPct = totalCapital > 0 ? ((netProfit / totalCapital) * 100).toFixed(1) : 0;
+
+      document.getElementById("tierBadge").textContent = tier.name;
+      document.getElementById("unitCostDisplay").textContent = formatRupiah(tier.unitCost);
+      document.getElementById("discountPercentDisplay").textContent = `Hemat ${discountPct}% dari harga ecer (Rp 15.000)`;
+      document.getElementById("totalCapitalDisplay").textContent = formatRupiah(totalCapital);
+      document.getElementById("qtySummaryDisplay").textContent = `Untuk ${qty} pouch (bebas campur 6 varian)`;
+      document.getElementById("totalRevenueDisplay").textContent = formatRupiah(totalRevenue);
+      document.getElementById("netProfitDisplay").textContent = formatRupiah(netProfit);
+      document.getElementById("profitMarginDisplay").textContent = `ROI / Margin Modal: ${netProfit >= 0 ? '+' : ''}${marginPct}%`;
+    }
+
+    qtySlider.addEventListener("input", (e) => {
+      qtyInput.value = e.target.value;
+      calculateSupplierProfit();
+    });
+
+    qtyInput.addEventListener("input", (e) => {
+      const val = Math.min(500, Math.max(10, parseInt(e.target.value) || 10));
+      qtySlider.value = val;
+      calculateSupplierProfit();
+    });
+
+    resellPriceInput.addEventListener("input", calculateSupplierProfit);
+
+    function registerSupplierWA() {
+      const qty = Math.max(10, parseInt(qtyInput.value) || 50);
+      const tier = getWholesaleTier(qty);
+      const totalCapital = qty * tier.unitCost;
+
+      const msg = `Halo Admin *BJGN (Basreng Jos Gandos bikin Nagih)*!\n\nSaya tertarik bergabung menjadi *Mitra / Supplier BJGN* dengan simulasi berikut:\n• Tingkat Kemitraan: *${tier.name}*\n• Jumlah Pengambilan: *${qty} Pouch (100g)*\n• Harga Modal Grosir: *${formatRupiah(tier.unitCost)} / pouch*\n• Estimasi Total Modal: *${formatRupiah(totalCapital)}*\n\nMohon info syarat, daftar varian stok ready, dan ongkos kirim ke kota saya. Terima kasih!`;
+      window.open(buildWaLink(msg), "_blank", "noopener,noreferrer");
+    }
+
+    // ==================== MOBILE MENU & MODAL CONFIG ====================
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    mobileMenuBtn.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+
+    function closeMobileMenu() {
+      mobileMenu.classList.add("hidden");
+    }
+
+    function openConfigModal() {
+      document.getElementById("waInputModal").value = getActiveWaNumber();
+      const modal = document.getElementById("configModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById("configModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveWaConfig() {
+      const inputVal = document.getElementById("waInputModal").value.trim().replace(/[^0-9]/g, "");
+      if (inputVal.length >= 9) {
+        localStorage.setItem("bjgn_wa_number", inputVal);
+        updateStaticWaLinks();
+        closeConfigModal();
+      } else {
+        alert("Masukkan nomor WhatsApp yang valid diawali kode negara (contoh: 6281234567890).");
+      }
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("currentYear").textContent = new Date().getFullYear();
+      document.querySelector("#footerAddress span").textContent = BJGN_CONFIG.alamat;
+      document.querySelector("#footerHours span").textContent = BJGN_CONFIG.jamOperasional;
+
+      updateStaticWaLinks();
+      renderProducts();
+      calculateSupplierProfit();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
